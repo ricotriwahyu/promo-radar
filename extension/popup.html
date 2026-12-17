@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header><b>promo·radar</b> <span>price logger</span></header>
+  <label class="row"><input id="enabled" type="checkbox"> Log prices on pages I open</label>
+  <label>Panel URL <input id="panel" value="http://127.0.0.1:3999"></label>
+  <fieldset>
+    <legend>Route for this page (if not detected)</legend>
+    <div class="route"><input id="o" maxlength="3" placeholder="CGK"> → <input id="d" maxlength="3" placeholder="DPS"> <input id="dt" type="date"></div>
+    <small>Kept for 1 hour.</small>
+  </fieldset>
+  <button id="now" type="button">Log this page now</button>
+  <p id="status"></p>
+  <a id="open" href="http://127.0.0.1:3999/#prices" target="_blank">Open panel ↗</a>
+  <script src="popup.js"></script>
+</body>
+</html>

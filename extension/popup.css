@@ -1,0 +1,15 @@
+body { width: 300px; margin: 0; padding: 12px 14px; font: 13px/1.45 "Segoe UI", system-ui, sans-serif; color: #1d2433; background: #f6f1e6; }
+header { font: 700 15px ui-monospace, Consolas, monospace; margin-bottom: 10px; }
+header b { color: #1d2433; } header span { color: #0b6e69; font-weight: 600; font-size: 12px; }
+label { display: flex; flex-direction: column; gap: 3px; margin-bottom: 8px; font-weight: 600; color: #4c5568; }
+label.row { flex-direction: row; align-items: center; gap: 6px; color: #1d2433; }
+input { font: inherit; padding: 5px 7px; border: 1px solid #e3d9c4; border-radius: 7px; background: #fffdf8; }
+fieldset { border: 1px dashed #f2a23a; border-radius: 9px; padding: 6px 9px 8px; margin: 0 0 10px; }
+legend { font-weight: 600; color: #4c5568; padding: 0 4px; }
+.route { display: flex; align-items: center; gap: 5px; }
+.route input[maxlength] { width: 46px; text-transform: uppercase; font-family: ui-monospace, Consolas, monospace; font-weight: 700; text-align: center; }
+.route input[type="date"] { flex: 1; min-width: 0; }
+small { color: #7c8495; }
+button { width: 100%; padding: 8px; border: 0; border-radius: 8px; background: #1d2433; color: #f6f1e6; font-weight: 700; cursor: pointer; }
+#status { min-height: 1.2em; color: #4c5568; }
+a { color: #0b6e69; font-weight: 600; }
