@@ -64,6 +64,7 @@ test('KAI listing: cards, dedupe, absolute links, validity, page count', () => {
   assert.equal(items[0].discountPct, 25);
   assert.equal(items[0].validUntil, '2027-01-31');
   assert.equal(items[1].link, 'https://www.kai.id/promo/potongan-kereta-contoh');
+  assert.equal(items[0].image, 'https://example.test/a.webp');
   assert.equal(items[1].discountAmountIdr, 50000);
   assert.equal(items[1].validUntil, '2028-11-05');
   assert.equal(items[2].validUntil, null);

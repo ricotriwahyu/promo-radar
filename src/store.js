@@ -8,7 +8,7 @@ const DAY = 24 * 60 * 60 * 1000;
 function promoHash(p) {
   return crypto
     .createHash('sha1')
-    .update(JSON.stringify([p.title, p.description, p.code, p.discountPct, p.discountAmountIdr, p.validUntil, p.terms]))
+    .update(JSON.stringify([p.title, p.description, p.code, p.discountPct, p.discountAmountIdr, p.validUntil, p.terms, p.image]))
     .digest('hex');
 }
 

@@ -7,7 +7,10 @@ const BASE = 'https://www.kai.id';
 
 function absolute(href) {
   try {
-    return new URL(href, BASE).toString();
+    const u = new URL(href, BASE);
+    // Next.js image proxy ("/_next/image?url=<original>&w=..."): keep the original image URL.
+    if (u.pathname === '/_next/image' && u.searchParams.get('url')) return new URL(u.searchParams.get('url'), BASE).toString();
+    return u.toString();
   } catch {
     return null;
   }
