@@ -1,5 +1,6 @@
 const { BlockedError } = require('./polite-fetch');
-const { promoAlerts, sourceSummaryAlert } = require('./alerts');
+const { sourceSummaryAlert } = require('./alerts');
+const { promoDrafts } = require('./engine');
 
 const HOUR = 60 * 60 * 1000;
 
@@ -36,7 +37,7 @@ async function runSource(source, { store, politeFetch, cfg, force = false, now =
         const stored = store.hasPromo(source.id, item.externalId);
         if (stored && stored.description) {
           // Keep the details we already have instead of overwriting them with the thinner list card.
-          for (const k of ['description', 'terms', 'code', 'discountPct', 'discountAmountIdr', 'discountText', 'minSpendIdr', 'validFrom']) {
+          for (const k of ['description', 'terms', 'code', 'discountPct', 'discountAmountIdr', 'discountText', 'minSpendIdr', 'validFrom', 'paymentMethods']) {
             if (item[k] == null && stored[k] != null) item[k] = stored[k];
           }
           continue;
@@ -62,11 +63,18 @@ async function runSource(source, { store, politeFetch, cfg, force = false, now =
     }
 
     const drafts = [];
+    const rules = store.listRules({ enabledOnly: true });
     let newCount = 0;
     for (const item of items) {
+      item.kind = item.kind || source.kind || null;
+      item.bank = item.bank || source.bank || null;
+      // List cards rarely say how to pay; bank sources always imply their own bank.
+      const methods = new Set(item.paymentMethods || []);
+      if (source.bank) methods.add(source.bank);
+      item.paymentMethods = [...methods];
       const { promo, isNew } = store.upsertPromo(source.id, item);
       if (isNew) newCount++;
-      drafts.push(...promoAlerts({ ...promo, source: source.id, sourceName: source.name }, { isNew, firstRun }, cfg.alerts));
+      drafts.push(...promoDrafts({ ...promo, source: source.id, sourceName: source.name }, { isNew, firstRun }, cfg.alerts, rules));
     }
     if (firstRun) drafts.push(sourceSummaryAlert({ source: source.id, sourceName: source.name, count: items.length, runId }));
     const alerts = store.addAlerts(drafts);

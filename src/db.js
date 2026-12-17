@@ -19,6 +19,9 @@ CREATE TABLE IF NOT EXISTS promos (
   terms               TEXT,
   link                TEXT,
   image               TEXT,
+  kind                TEXT,           -- train | airline | bank | hotel
+  bank                TEXT,           -- issuing bank for bank sources
+  payment_methods     TEXT,           -- JSON array of labels ("BCA", "QRIS", "Kartu Kredit", ...)
   content_hash        TEXT NOT NULL,
   first_seen          TEXT NOT NULL,
   last_seen           TEXT NOT NULL,
@@ -45,7 +48,31 @@ CREATE TABLE IF NOT EXISTS watched_routes (
   origin       TEXT NOT NULL,
   destination  TEXT NOT NULL,
   created_at   TEXT NOT NULL,
+  target_price_idr INTEGER,     -- alert when a price is at or below this
+  depart_from  TEXT,            -- optional travel window (YYYY-MM-DD)
+  depart_to    TEXT,
   UNIQUE (origin, destination)
+);
+
+CREATE TABLE IF NOT EXISTS saved_promos (
+  promo_id    INTEGER PRIMARY KEY REFERENCES promos(id) ON DELETE CASCADE,
+  created_at  TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS alert_rules (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  name        TEXT NOT NULL,
+  kind        TEXT NOT NULL,   -- promo | price
+  conditions  TEXT NOT NULL,   -- JSON
+  enabled     INTEGER NOT NULL DEFAULT 1,
+  created_at  TEXT NOT NULL
+);
+
+-- Alerts held back from Telegram/email during quiet hours or for the next digest.
+CREATE TABLE IF NOT EXISTS notify_queue (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  alert       TEXT NOT NULL,   -- JSON
+  queued_at   TEXT NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS alerts (
@@ -74,16 +101,37 @@ CREATE TABLE IF NOT EXISTS settings (
   value TEXT
 );
 
+CREATE INDEX IF NOT EXISTS idx_prices_depart ON price_observations(origin, destination, depart_date);
 CREATE INDEX IF NOT EXISTS idx_prices_route ON price_observations(origin, destination, observed_at);
 CREATE INDEX IF NOT EXISTS idx_alerts_created ON alerts(created_at);
 CREATE INDEX IF NOT EXISTS idx_runs_source ON source_runs(source, started_at);
 `;
 
+// Columns added after the first release. CREATE TABLE IF NOT EXISTS does not touch an existing
+// table, so older databases get them here.
+const MIGRATIONS = [
+  ['promos', 'kind', 'TEXT'],
+  ['promos', 'bank', 'TEXT'],
+  ['promos', 'payment_methods', 'TEXT'],
+  ['watched_routes', 'target_price_idr', 'INTEGER'],
+  ['watched_routes', 'depart_from', 'TEXT'],
+  ['watched_routes', 'depart_to', 'TEXT'],
+];
+
+function migrate(db) {
+  for (const [table, column, type] of MIGRATIONS) {
+    const cols = db.prepare(`PRAGMA table_info(${table})`).all().map((c) => c.name);
+    if (!cols.includes(column)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${type}`);
+  }
+}
+
 function openDb(file) {
   if (file !== ':memory:') fs.mkdirSync(path.dirname(path.resolve(file)), { recursive: true });
   const db = new DatabaseSync(file);
   db.exec('PRAGMA journal_mode = WAL;');
+  db.exec('PRAGMA foreign_keys = ON;');
   db.exec(SCHEMA);
+  migrate(db);
   return db;
 }
 
@@ -99,4 +147,4 @@ function transaction(db, fn) {
   }
 }
 
-module.exports = { openDb, transaction };
+module.exports = { openDb, transaction, migrate };

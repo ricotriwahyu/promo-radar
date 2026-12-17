@@ -20,7 +20,7 @@ function loadConfig(env = process.env) {
       // Minimum gap between two runs of the same source.
       sourceIntervalHours: num(env.SOURCE_INTERVAL_HOURS, 3),
       maxDetailPages: num(env.MAX_DETAIL_PAGES, 6),
-      sources: (env.SOURCES || 'kai,airasia').split(',').map((s) => s.trim()).filter(Boolean),
+      sources: (env.SOURCES || 'kai,airasia,bca,danamon,swissbelhotel').split(',').map((s) => s.trim()).filter(Boolean),
     },
     alerts: {
       bigDiscountPct: num(env.BIG_DISCOUNT_PCT, 30),
@@ -28,6 +28,8 @@ function loadConfig(env = process.env) {
       // Price alert when a price is at or below this percentage of the 30-day median.
       priceDropPct: num(env.PRICE_DROP_PCT, 85),
       minObservationsForLow: num(env.MIN_OBSERVATIONS_FOR_LOW, 3),
+      // Reminder for saved promos this many days before they end.
+      expiryReminderDays: num(env.EXPIRY_REMINDER_DAYS, 3),
     },
     provider: {
       travelpayoutsToken: env.TRAVELPAYOUTS_TOKEN || '',

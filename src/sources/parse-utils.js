@@ -129,6 +129,43 @@ function parseCode(text) {
   return null;
 }
 
+// Banks, card networks and e-wallets named in promo copy. Case-sensitive where the name is also
+// an everyday word ("dana" = funds, "mandiri" = independent).
+const PAYMENT_METHODS = [
+  ['BCA', /\b(?:my)?BCA\b|\bSakuku\b/],
+  ['Mandiri', /\bMandiri\b|\bLivin'?\b/],
+  ['BNI', /\bBNI\b/],
+  ['BRI', /\bBRI(?:mo)?\b/],
+  ['CIMB Niaga', /\bCIMB\b/],
+  ['Danamon', /\bDanamon\b/i],
+  ['Bank Mega', /\bBank Mega\b|\bMega (?:Card|Kartu|Visa|Travel Card)\b/i],
+  ['OCBC', /\bOCBC\b/],
+  ['Permata', /\bPermata(?:Bank)?\b/],
+  ['Maybank', /\bMaybank\b/i],
+  ['UOB', /\bUOB\b/],
+  ['DBS', /\bDBS\b|\bdigibank\b/],
+  ['BSI', /\bBSI\b/],
+  ['Jenius', /\bJenius\b/],
+  ['Visa', /\bVisa\b(?!\s+(?:on arrival|kunjungan|turis|application))/],
+  ['Mastercard', /\bMaster[Cc]ard\b/],
+  ['JCB', /\bJCB\b/],
+  ['QRIS', /\bQRIS\b/],
+  ['GoPay', /\bGoPay(?:Later)?\b/i],
+  ['OVO', /\bOVO\b/],
+  ['DANA', /\bDANA\b/],
+  ['ShopeePay', /\bShopeePay\b|\bSPayLater\b/i],
+  ['LinkAja', /\bLinkAja\b/i],
+  ['Kartu Kredit', /\bkartu kredit\b|\bcredit cards?\b/i],
+  ['Kartu Debit', /\bkartu debit\b|\bdebit cards?\b/i],
+];
+const PAYMENT_LABELS = PAYMENT_METHODS.map(([label]) => label);
+
+/** "Bagi pengguna myBCA, QRIS dan Kartu Kredit BCA" → ["BCA", "QRIS", "Kartu Kredit"]. */
+function parsePaymentMethods(text) {
+  const t = cleanText(text);
+  return PAYMENT_METHODS.filter(([, re]) => re.test(t)).map(([label]) => label);
+}
+
 /** Pulls every structured field out of a block of promo copy. */
 function extractFields(text) {
   const discount = parseDiscount(text);
@@ -141,7 +178,10 @@ function extractFields(text) {
     minSpendIdr: parseMinSpend(text),
     validFrom: validity.validFrom,
     validUntil: validity.validUntil,
+    paymentMethods: parsePaymentMethods(text),
   };
 }
 
-module.exports = { cleanText, parseDate, parseValidity, parseRupiah, parseDiscount, parseMinSpend, parseCode, extractFields };
+module.exports = {
+  cleanText, parseDate, parseValidity, parseRupiah, parseDiscount, parseMinSpend, parseCode, parsePaymentMethods, extractFields, PAYMENT_LABELS,
+};

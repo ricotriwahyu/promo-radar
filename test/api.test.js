@@ -36,7 +36,7 @@ test('overview reports demo provider, sources and dropped sources', async () => 
   const { app } = setup();
   const r = await request(app).get('/api/overview').expect(200);
   assert.equal(r.body.provider.isDemo, true);
-  assert.deepEqual(r.body.sources.map((s) => s.id), ['kai', 'airasia']);
+  assert.deepEqual(r.body.sources.map((s) => s.id), ['kai', 'airasia', 'bca', 'danamon', 'swissbelhotel']);
   assert.ok(r.body.dropped.some((d) => d.id === 'traveloka'));
   assert.match(r.body.watcher.userAgent, /^promo-radar\//);
 });
