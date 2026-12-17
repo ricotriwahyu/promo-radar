@@ -69,7 +69,8 @@
     document.querySelectorAll('.tabs a').forEach((a) => a.classList.toggle('active', a.getAttribute('href') === `#${view}`));
     if (view === 'promos') loadPromos();
     if (view === 'prices') loadRoutes(arg);
-    if (view === 'overview') loadOverview();
+    if (view === 'overview') (loadOverview(), loadFeatured());
+    window.scrollTo(0, 0);
     if (view === 'settings') loadOverview();
   }
   window.addEventListener('hashchange', route);
@@ -96,13 +97,20 @@
 
     const p = o.provider;
     const badge = $('#provider-badge');
-    badge.className = `provider-badge ${p.isDemo ? 'demo' : 'live'}`;
-    badge.innerHTML = `<strong>${esc(t(p.isDemo ? 'provider.demo' : 'provider.live'))}</strong>${esc(t(p.isDemo ? 'provider.demoHelp' : 'provider.liveHelp'))}`;
+    badge.className = `notice ${p.isDemo ? '' : 'live'}`;
+    badge.innerHTML = `<strong>${esc(t(p.isDemo ? 'provider.demo' : 'provider.live'))}</strong><span>${esc(t(p.isDemo ? 'provider.demoHelp' : 'provider.liveHelp'))}</span>`;
 
-    const icons = { new_promo: 'NEW', big_discount: '%', source_summary: 'SRC', price_drop: '↓', new_low: 'LOW' };
+    const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+    const icons = {
+      new_promo: svg('M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4z'),
+      source_summary: svg('M4 6h16M4 12h16M4 18h10'),
+      big_discount: svg('M19 5L5 19M7 7h.01M17 17h.01'),
+      price_drop: svg('M3 7l6 6 4-4 8 8M21 11v6h-6'),
+      new_low: svg('M12 5v14M5 12l7 7 7-7'),
+    };
     $('#alerts').innerHTML = state.alerts.length
-      ? state.alerts.map((a) => `<li class="alert ${a.read ? '' : 'unread'}">
-          <span class="ico ${esc(a.type)}">${icons[a.type] || '!'}</span>
+      ? state.alerts.slice(0, 8).map((a) => `<li class="alert ${a.read ? '' : 'unread'}">
+          <span class="ico ${esc(a.type)}">${icons[a.type] || icons.source_summary}</span>
           <div><div class="t">${safeUrl(a.link) ? `<a href="${esc(a.link)}" target="_blank" rel="noopener">${esc(a.title)}</a>` : esc(a.title)}</div>
           ${a.body ? `<div class="b">${esc(a.body)}</div>` : ''}<div class="when">${esc(ago(a.createdAt))}</div></div></li>`).join('')
       : `<li class="empty">${esc(t('alerts.empty'))}</li>`;
@@ -173,30 +181,40 @@
       list.innerHTML = `<div class="empty">${esc(t('promos.empty'))}</div>`;
       return;
     }
-    list.innerHTML = state.promos.map((p) => {
-      const hot = (p.discountPct ?? 0) >= big;
-      const stubBig = p.discountPct != null ? `${p.discountPct}%` : p.discountAmountIdr ? idrShort(p.discountAmountIdr) : p.code ? 'KODE' : '★';
-      const stubSmall = p.discountPct != null || p.discountAmountIdr ? t('promo.off') : t('promo.promo');
-      const facts = [
-        p.validUntil ? `${t('promo.until')} ${fmtDate(p.validUntil)}` : null,
-        p.minSpendIdr ? `${t('promo.min')} ${idr(p.minSpendIdr)}` : null,
-        `${t('promo.seen')} ${ago(p.firstSeen)}`,
-      ].filter(Boolean);
-      const terms = p.terms ? p.terms.split('\n').filter(Boolean) : [];
-      return `<article class="ticket">
-        <div class="stub ${hot ? 'hot' : ''}"><span class="big">${esc(stubBig)}</span><span class="small">${esc(stubSmall)}</span></div>
-        <div class="body">
-          <span class="src">${esc(p.source)}</span>
-          <h3>${esc(p.title)}</h3>
-          ${p.description ? `<p>${esc(p.description)}</p>` : ''}
-          ${p.code ? `<span class="code">${esc(p.code)}<button type="button" data-copy="${esc(p.code)}">${esc(t('promo.copy'))}</button></span>` : ''}
-          <div class="facts">${facts.map((x) => `<span>${esc(x)}</span>`).join('')}</div>
-          ${terms.length ? `<details><summary>${esc(t('promo.terms'))} (${terms.length})</summary><ol>${terms.map((x) => `<li>${esc(x)}</li>`).join('')}</ol></details>` : ''}
-          <div class="actions">${safeUrl(p.link) ? `<a class="ghost-btn" href="${esc(p.link)}" target="_blank" rel="noopener">${esc(t('promo.open'))} ↗</a>` : ''}</div>
-        </div></article>`;
-    }).join('');
+    list.innerHTML = state.promos.map(promoCard).join('');
   }
-  $('#promo-list').addEventListener('click', async (e) => {
+
+  const SOURCE_LABEL = { kai: 'KAI', airasia: 'AirAsia' };
+  function promoCard(p) {
+    const pill = p.discountPct != null ? `${t('promo.off')} ${p.discountPct}%` : p.discountAmountIdr ? `${t('promo.cut')} ${idrShort(p.discountAmountIdr)}` : '';
+    const img = safeUrl(p.image);
+    const meta = [
+      p.validUntil ? `${t('promo.until')} <b>${esc(fmtDate(p.validUntil))}</b>` : `<b>${esc(t('promo.noEnd'))}</b>`,
+      p.minSpendIdr ? `${t('promo.min')} <b>${esc(idr(p.minSpendIdr))}</b>` : null,
+    ].filter(Boolean);
+    const terms = p.terms ? p.terms.split('\n').filter(Boolean) : [];
+    return `<article class="promo">
+      <div class="thumb">${img ? `<img src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span class="placeholder">${esc(SOURCE_LABEL[p.source] || p.source)}</span>`}
+        ${pill ? `<span class="pill">${esc(pill)}</span>` : ''}<span class="src">${esc(SOURCE_LABEL[p.source] || p.source)}</span></div>
+      <div class="body">
+        <h3>${esc(p.title)}</h3>
+        ${p.description ? `<p>${esc(p.description)}</p>` : ''}
+        <div class="meta">${meta.map((m) => `<span>${m}</span>`).join('')}</div>
+        ${p.code ? `<div class="voucher"><span><span class="k">${esc(t('promo.code'))}</span><span class="c">${esc(p.code)}</span></span><button type="button" data-copy="${esc(p.code)}">${esc(t('promo.copy'))}</button></div>` : ''}
+        ${terms.length ? `<details><summary>${esc(t('promo.terms'))} (${terms.length})</summary><ol>${terms.map((x) => `<li>${esc(x)}</li>`).join('')}</ol></details>` : ''}
+        <div class="foot-row"><span class="seen">${esc(t('promo.seen'))} ${esc(ago(p.firstSeen))}</span>${safeUrl(p.link) ? `<a href="${esc(p.link)}" target="_blank" rel="noopener">${esc(t('promo.open'))}</a>` : ''}</div>
+      </div></article>`;
+  }
+
+  async function loadFeatured() {
+    const all = await api('/api/promos?limit=60');
+    // Discounts first, then ones with a picture.
+    const score = (p) => (p.discountPct || 0) + (p.discountAmountIdr ? 20 : 0) + (p.code ? 15 : 0) + (p.image ? 5 : 0);
+    const top = [...all].sort((a, b) => score(b) - score(a)).slice(0, 4);
+    $('#featured').innerHTML = top.length ? top.map(promoCard).join('') : `<div class="empty">${esc(t('promos.empty'))}</div>`;
+  }
+
+  document.addEventListener('click', async (e) => {
     const code = e.target.dataset && e.target.dataset.copy;
     if (!code) return;
     try {
@@ -248,7 +266,7 @@
     const watched = state.overview && state.overview.watched.some((w) => w.origin === origin && w.destination === destination);
     box.innerHTML = `
       <div class="route-head"><div class="route-title">${esc(origin)}<span>→</span>${esc(destination)}</div>
-        ${watched ? `<button class="ghost-btn" type="button" id="unwatch">${esc(t('prices.unwatch'))}</button>` : ''}</div>
+        ${watched ? `<button class="btn-outline" type="button" id="unwatch">${esc(t('prices.unwatch'))}</button>` : ''}</div>
       <div class="stats">
         <div><span class="k">${esc(t('prices.latest'))}</span><span class="v">${esc(idr(summary.latest))}</span></div>
         <div><span class="k">${esc(t('prices.median'))}</span><span class="v">${esc(idr(summary.median30))}</span></div>
@@ -259,9 +277,12 @@
       ${chartSvg(history, summary.median30, summary.median30 ? (summary.median30 * thrPct) / 100 : null)}
       <div class="legend"><span><i class="l1"></i>${esc(t('prices.legendPrice'))}</span><span><i class="l2"></i>${esc(t('prices.legendMedian'))}</span>
         <span><i class="l3"></i>${esc(t('prices.legendThreshold'))} (${thrPct}%)</span><span><i class="l4"></i>${esc(t('prices.legendExt'))}</span></div>
-      <div class="table-wrap"><table><thead><tr><th>${esc(t('prices.when'))}</th><th>${esc(t('prices.depart'))}</th><th>${esc(t('prices.airline'))}</th><th>${esc(t('prices.via'))}</th><th class="num">${esc(t('prices.price'))}</th></tr></thead>
-      <tbody>${history.slice(-8).reverse().map((h) => `<tr><td>${esc(fmtDate(h.observedAt))}</td><td>${esc(fmtDate(h.departDate))}</td><td>${esc(h.airline || '—')}</td>
-        <td><span class="tag ${esc(h.kind)}">${esc(h.kind === 'extension' ? h.site : h.kind)}</span></td><td class="num">${esc(idr(h.priceIdr))}</td></tr>`).join('')}</tbody></table></div>`;
+      <h2 class="sub-title">${esc(t('prices.recent'))}</h2>
+      <ul class="fares">${history.slice(-6).reverse().map((h) => `<li class="fare">
+        <div><div class="air">${esc(h.airline || '—')}</div><div class="sub">${esc(origin)} → ${esc(destination)}</div></div>
+        <div><div class="sub">${esc(t('prices.depart'))}</div><div>${esc(fmtDate(h.departDate))}</div></div>
+        <div><div class="sub">${esc(t('prices.when'))}</div><div>${esc(fmtDate(h.observedAt))} <span class="tag ${esc(h.kind)}">${esc(h.kind === 'extension' ? h.site : h.kind)}</span></div></div>
+        <div class="price">${esc(idr(h.priceIdr))}</div></li>`).join('')}</ul>`;
     const un = $('#unwatch');
     if (un) un.addEventListener('click', async () => {
       await api(`/api/routes/watch/${origin}/${destination}`, { method: 'DELETE' });
@@ -319,6 +340,18 @@
   $('#swap').addEventListener('click', () => {
     [sf.origin.value, sf.destination.value] = [sf.destination.value, sf.origin.value];
   });
+  const hf = $('#hero-search');
+  hf.departDate.value = inTwoWeeks;
+  hf.departDate.min = sf.departDate.min;
+  $('#hero-swap').addEventListener('click', () => {
+    [hf.origin.value, hf.destination.value] = [hf.destination.value, hf.origin.value];
+  });
+  hf.addEventListener('submit', (e) => {
+    e.preventDefault();
+    for (const k of ['origin', 'destination', 'departDate', 'returnDate', 'adults']) sf[k].value = hf[k].value;
+    location.hash = '#search';
+    sf.requestSubmit();
+  });
   sf.addEventListener('submit', (e) => {
     e.preventDefault();
     const input = Object.fromEntries(new FormData(sf));
@@ -331,9 +364,17 @@
       return;
     }
     state.links = r.links;
+    const s = r.search;
+    // Neutral initials in a colored tile; no third-party logos.
+    const tile = { 'google-flights': '#3b6fd8', skyscanner: '#0b8fa8', tiket: '#1d4f9c', traveloka: '#2a86d6', airasia: '#d23a3a', kayak: '#e0701b' };
     $('#search-links').innerHTML =
-      `<button type="button" class="solid-btn open-all" id="open-all">${esc(t('search.openAll'))} (${r.links.length})</button>` +
-      r.links.map((l) => `<a class="link-card" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer"><span><span class="n">${esc(l.name)}</span><span class="u">${esc(l.url.replace(/^https:\/\//, ''))}</span></span><span class="go">↗</span></a>`).join('');
+      `<div class="results-head"><span class="count">${esc(s.origin)} → ${esc(s.destination)} · ${esc(fmtDate(s.departDate))}${s.returnDate ? ' – ' + esc(fmtDate(s.returnDate)) : ''} · ${s.adults + s.children + s.infants} pax</span>
+        <button type="button" class="cta" id="open-all">${esc(t('search.openAll'))} (${r.links.length})</button></div>` +
+      r.links.map((l) => `<a class="link-row" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">
+        <span class="logo" data-site="${esc(l.id)}">${esc(l.name.replace(/[^A-Za-z]/g, '').slice(0, 2).toUpperCase())}</span>
+        <span><span class="n">${esc(l.name)}</span><span class="u">${esc(l.url.replace(/^https:\/\//, ''))}</span></span>
+        <span class="btn-outline go">${esc(t('search.open'))}</span></a>`).join('');
+    document.querySelectorAll('#search-links .logo').forEach((el) => (el.style.background = tile[el.dataset.site] || '#556'));
     $('#open-all').addEventListener('click', () => {
       let blocked = 0;
       for (const l of state.links) if (!window.open(l.url, '_blank', 'noopener')) blocked++;

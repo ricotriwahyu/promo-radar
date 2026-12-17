@@ -13,131 +13,162 @@
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="#overview" aria-label="promo-radar">
-      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" class="ring"/><circle cx="16" cy="16" r="8.5" class="ring"/><path d="M16 16 L27 9" class="sweep"/><circle cx="21.5" cy="11" r="2.2" class="blip"/></svg>
-      <span>promo<b>·</b>radar</span>
-    </a>
-    <nav class="tabs" aria-label="Sections">
-      <a href="#overview" data-i18n="nav.overview">Ringkasan</a>
-      <a href="#promos" data-i18n="nav.promos">Promo</a>
-      <a href="#prices" data-i18n="nav.prices">Harga</a>
-      <a href="#search" data-i18n="nav.search">Cari</a>
-      <a href="#settings" data-i18n="nav.settings">Pengaturan</a>
-    </nav>
-    <div class="tools">
-      <a class="bell" href="#overview" aria-label="Alerts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z M10 20a2 2 0 0 0 4 0"/></svg><span id="unread" class="badge" hidden>0</span></a>
-      <button id="lang" class="chip-btn" type="button" aria-label="Language">EN</button>
-      <button id="theme" class="chip-btn" type="button" aria-label="Theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+    <div class="topbar-inner">
+      <a class="brand" href="#overview" aria-label="promo-radar">
+        <img src="icon.svg" alt="" width="34" height="34">
+        <span>promo<b>radar</b></span>
+      </a>
+      <nav class="tabs" aria-label="Sections">
+        <a href="#overview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span data-i18n="nav.overview">Beranda</span></a>
+        <a href="#promos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4z M14 5v14"/></svg><span data-i18n="nav.promos">Promo</span></a>
+        <a href="#prices"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5-5 4 4 8-8 M14 8h6v6"/></svg><span data-i18n="nav.prices">Harga</span></a>
+        <a href="#search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15l-8-4V4.5a1.5 1.5 0 0 0-3 0V11l-8 4v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-4.5l8 2.5z"/></svg><span data-i18n="nav.search">Pesawat</span></a>
+        <a href="#settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span data-i18n="nav.settings">Pengaturan</span></a>
+      </nav>
+      <div class="tools">
+        <a class="icon-btn" href="#overview" aria-label="Alerts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z M10 20a2 2 0 0 0 4 0"/></svg><span id="unread" class="badge" hidden>0</span></a>
+        <button id="lang" class="icon-btn lang" type="button" aria-label="Language">EN</button>
+        <button id="theme" class="icon-btn" type="button" aria-label="Theme"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+      </div>
     </div>
   </header>
 
   <main>
-    <!-- OVERVIEW -->
+    <!-- HOME -->
     <section id="view-overview" class="view">
       <div class="hero">
-        <div>
-          <p class="eyebrow" data-i18n="overview.eyebrow">Panel promo perjalanan Indonesia</p>
-          <h1 data-i18n="overview.title">Promo, voucher, dan harga tiket di satu layar.</h1>
-          <p class="lede" data-i18n="overview.lede">Promo diambil dari halaman publik yang diizinkan robots.txt. Harga dicatat dari halaman yang kamu buka sendiri lewat ekstensi.</p>
-        </div>
-        <div id="provider-badge" class="provider-badge"></div>
-      </div>
-      <div class="kpis" id="kpis"></div>
-      <div class="grid-2">
-        <div class="panel">
-          <div class="panel-head">
-            <h2 data-i18n="overview.alerts">Alert terbaru</h2>
-            <div class="row-gap">
-              <button id="mark-read" class="ghost-btn" type="button" data-i18n="overview.markRead">Tandai dibaca</button>
-              <a class="ghost-btn" href="/feed/alerts.xml" data-i18n="overview.rss">RSS</a>
+        <div class="hero-inner">
+          <h1 data-i18n="overview.title">Cari tiket murah, kumpulkan promo, pantau harga.</h1>
+          <p class="lede" data-i18n="overview.lede">Promo dari halaman publik yang diizinkan robots.txt. Harga dari halaman yang kamu buka sendiri.</p>
+          <form id="hero-search" class="search-card">
+            <div class="search-tabs"><span class="active" data-i18n="search.flights">✈ Tiket Pesawat</span></div>
+            <div class="hero-grid">
+              <label class="field"><span data-i18n="search.origin">Dari</span><input name="origin" maxlength="3" value="CGK" autocomplete="off" required></label>
+              <button type="button" class="swap" id="hero-swap" aria-label="Swap">⇄</button>
+              <label class="field"><span data-i18n="search.destination">Ke</span><input name="destination" maxlength="3" value="DPS" autocomplete="off" required></label>
+              <label class="field"><span data-i18n="search.depart">Berangkat</span><input name="departDate" type="date" required></label>
+              <label class="field"><span data-i18n="search.return">Pulang (opsional)</span><input name="returnDate" type="date"></label>
+              <label class="field small"><span data-i18n="search.adults">Dewasa</span><input name="adults" type="number" min="1" max="9" value="1"></label>
+              <button class="cta" type="submit" data-i18n="search.go">Cari</button>
             </div>
-          </div>
-          <ol id="alerts" class="alert-list"></ol>
+          </form>
         </div>
-        <div class="panel">
-          <div class="panel-head">
-            <h2 data-i18n="overview.sources">Sumber promo</h2>
-            <button id="run-watcher" class="ghost-btn" type="button" data-i18n="overview.run">Cek sekarang</button>
+      </div>
+
+      <div class="container">
+        <div id="provider-badge" class="notice"></div>
+        <div class="kpis" id="kpis"></div>
+
+        <div class="section-head">
+          <h2 data-i18n="overview.featured">Promo pilihan</h2>
+          <a class="link-more" href="#promos" data-i18n="overview.allPromos">Lihat semua promo →</a>
+        </div>
+        <div id="featured" class="promo-grid"></div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <h2 data-i18n="overview.alerts">Notifikasi terbaru</h2>
+              <div class="row-gap">
+                <button id="mark-read" class="btn-outline" type="button" data-i18n="overview.markRead">Tandai dibaca</button>
+                <a class="btn-outline" href="/feed/alerts.xml">RSS</a>
+              </div>
+            </div>
+            <ol id="alerts" class="alert-list"></ol>
           </div>
-          <ul id="sources" class="source-list"></ul>
-          <p class="fine" id="ua-line"></p>
+          <div class="card">
+            <div class="card-head">
+              <h2 data-i18n="overview.sources">Sumber promo</h2>
+              <button id="run-watcher" class="btn-outline" type="button" data-i18n="overview.run">Cek sekarang</button>
+            </div>
+            <ul id="sources" class="source-list"></ul>
+            <p class="fine" id="ua-line"></p>
+          </div>
         </div>
       </div>
     </section>
 
     <!-- PROMOS -->
     <section id="view-promos" class="view" hidden>
-      <div class="panel-head page-head">
+      <div class="page-banner"><div class="container">
         <h1 data-i18n="promos.title">Promo &amp; voucher</h1>
-        <a class="ghost-btn" href="/feed/promos.xml">RSS</a>
+        <p data-i18n="promos.lede">Kode voucher, diskon dan syaratnya, dikumpulkan dari halaman promo resmi.</p>
+      </div></div>
+      <div class="container">
+        <form id="promo-filter" class="filter-bar card">
+          <label class="field grow"><span data-i18n="promos.search">Cari promo</span><input name="q" type="search" autocomplete="off"></label>
+          <label class="field"><span data-i18n="promos.source">Sumber</span><select name="source"><option value="" data-i18n="promos.all">Semua</option></select></label>
+          <label class="field small"><span data-i18n="promos.minDiscount">Diskon min. (%)</span><input name="minDiscount" type="number" min="0" max="100" step="5"></label>
+          <label class="check"><input name="codeOnly" type="checkbox"><span data-i18n="promos.codeOnly">Hanya yang ada kode</span></label>
+          <a class="btn-outline" href="/feed/promos.xml">RSS</a>
+        </form>
+        <div id="promo-list" class="promo-grid"></div>
       </div>
-      <form id="promo-filter" class="filters">
-        <label><span data-i18n="promos.search">Cari</span><input name="q" type="search" autocomplete="off"></label>
-        <label><span data-i18n="promos.source">Sumber</span><select name="source"><option value="" data-i18n="promos.all">Semua</option></select></label>
-        <label><span data-i18n="promos.minDiscount">Diskon min. (%)</span><input name="minDiscount" type="number" min="0" max="100" step="5"></label>
-        <label class="check"><input name="codeOnly" type="checkbox"><span data-i18n="promos.codeOnly">Hanya yang ada kode</span></label>
-      </form>
-      <div id="promo-list" class="tickets"></div>
     </section>
 
     <!-- PRICES -->
     <section id="view-prices" class="view" hidden>
-      <div class="panel-head page-head">
-        <h1 data-i18n="prices.title">Riwayat harga</h1>
-        <form id="watch-form" class="inline-form">
+      <div class="page-banner"><div class="container banner-row">
+        <div><h1 data-i18n="prices.title">Pantau harga tiket</h1>
+        <p data-i18n="prices.lede">Riwayat harga per rute, median 30 hari, dan alert saat harga turun.</p></div>
+        <form id="watch-form" class="watch-form">
           <input name="origin" maxlength="3" placeholder="CGK" aria-label="Origin" required>
-          <span class="arrow">→</span>
+          <span class="arrow">✈</span>
           <input name="destination" maxlength="3" placeholder="DPS" aria-label="Destination" required>
-          <button class="solid-btn" type="submit" data-i18n="prices.watch">Pantau rute</button>
+          <button class="cta" type="submit" data-i18n="prices.watch">Pantau rute</button>
         </form>
-      </div>
-      <div class="grid-prices">
-        <div class="panel">
+      </div></div>
+      <div class="container grid-prices">
+        <div class="card">
           <h2 data-i18n="prices.routes">Rute</h2>
           <ul id="routes" class="route-list"></ul>
         </div>
-        <div class="panel" id="route-detail"></div>
+        <div class="card" id="route-detail"></div>
       </div>
     </section>
 
     <!-- SEARCH -->
     <section id="view-search" class="view" hidden>
-      <div class="page-head">
+      <div class="page-banner"><div class="container">
         <h1 data-i18n="search.title">Cari di semua situs</h1>
-        <p class="lede" data-i18n="search.lede">Satu form, link pencarian ke tiap situs. Panel tidak mengambil data dari situs-situs ini; kamu yang membukanya.</p>
+        <p data-i18n="search.lede">Satu pencarian, dibuka di tiap situs. Panel tidak mengambil data dari situs-situs ini; kamu yang membukanya.</p>
+      </div></div>
+      <div class="container">
+        <form id="search-form" class="search-card flat">
+          <div class="search-grid">
+            <label class="field"><span data-i18n="search.origin">Dari</span><input name="origin" maxlength="3" value="CGK" required></label>
+            <button type="button" id="swap" class="swap" aria-label="Swap">⇄</button>
+            <label class="field"><span data-i18n="search.destination">Ke</span><input name="destination" maxlength="3" value="DPS" required></label>
+            <label class="field"><span data-i18n="search.depart">Berangkat</span><input name="departDate" type="date" required></label>
+            <label class="field"><span data-i18n="search.return">Pulang (opsional)</span><input name="returnDate" type="date"></label>
+            <label class="field small"><span data-i18n="search.adults">Dewasa</span><input name="adults" type="number" min="1" max="9" value="1"></label>
+            <label class="field small"><span data-i18n="search.children">Anak</span><input name="children" type="number" min="0" max="9" value="0"></label>
+            <label class="field small"><span data-i18n="search.infants">Bayi</span><input name="infants" type="number" min="0" max="9" value="0"></label>
+            <button class="cta" type="submit" data-i18n="search.build">Cari</button>
+          </div>
+        </form>
+        <p id="search-errors" class="error" hidden></p>
+        <div id="search-links" class="link-list"></div>
       </div>
-      <form id="search-form" class="panel search-grid">
-        <label><span data-i18n="search.origin">Dari (IATA)</span><input name="origin" maxlength="3" value="CGK" required></label>
-        <button type="button" id="swap" class="swap" aria-label="Swap">⇄</button>
-        <label><span data-i18n="search.destination">Ke (IATA)</span><input name="destination" maxlength="3" value="DPS" required></label>
-        <label><span data-i18n="search.depart">Berangkat</span><input name="departDate" type="date" required></label>
-        <label><span data-i18n="search.return">Pulang (opsional)</span><input name="returnDate" type="date"></label>
-        <label><span data-i18n="search.adults">Dewasa</span><input name="adults" type="number" min="1" max="9" value="1"></label>
-        <label><span data-i18n="search.children">Anak</span><input name="children" type="number" min="0" max="9" value="0"></label>
-        <label><span data-i18n="search.infants">Bayi</span><input name="infants" type="number" min="0" max="9" value="0"></label>
-        <button class="solid-btn wide" type="submit" data-i18n="search.build">Buat link</button>
-      </form>
-      <p id="search-errors" class="error" hidden></p>
-      <div id="search-links" class="link-grid"></div>
     </section>
 
     <!-- SETTINGS -->
     <section id="view-settings" class="view" hidden>
-      <h1 class="page-head" data-i18n="settings.title">Pengaturan</h1>
-      <div class="grid-2">
-        <form id="settings-form" class="panel stack">
+      <div class="page-banner"><div class="container"><h1 data-i18n="settings.title">Pengaturan</h1></div></div>
+      <div class="container grid-2">
+        <form id="settings-form" class="card stack">
           <h2 data-i18n="settings.alerts">Aturan alert</h2>
-          <label><span data-i18n="settings.bigPct">Diskon besar jika ≥ (%)</span><input name="bigDiscountPct" type="number" min="1" max="100"></label>
-          <label><span data-i18n="settings.bigIdr">…atau potongan ≥ (Rp)</span><input name="bigDiscountIdr" type="number" min="0" step="10000"></label>
-          <label><span data-i18n="settings.dropPct">Alert harga jika ≤ (% dari median 30 hari)</span><input name="priceDropPct" type="number" min="10" max="100"></label>
-          <label><span data-i18n="settings.minObs">Minimal data sebelum alert harga</span><input name="minObservationsForLow" type="number" min="1" max="100"></label>
-          <button class="solid-btn" type="submit" data-i18n="settings.save">Simpan</button>
+          <label class="field"><span data-i18n="settings.bigPct">Diskon besar jika ≥ (%)</span><input name="bigDiscountPct" type="number" min="1" max="100"></label>
+          <label class="field"><span data-i18n="settings.bigIdr">…atau potongan ≥ (Rp)</span><input name="bigDiscountIdr" type="number" min="0" step="10000"></label>
+          <label class="field"><span data-i18n="settings.dropPct">Alert harga jika ≤ (% dari median 30 hari)</span><input name="priceDropPct" type="number" min="10" max="100"></label>
+          <label class="field"><span data-i18n="settings.minObs">Minimal data sebelum alert harga</span><input name="minObservationsForLow" type="number" min="1" max="100"></label>
+          <button class="cta" type="submit" data-i18n="settings.save">Simpan</button>
           <p id="settings-msg" class="fine" hidden></p>
         </form>
-        <div class="panel stack">
+        <div class="card stack">
           <h2 data-i18n="settings.notify">Notifikasi</h2>
           <p class="fine" data-i18n="settings.notifyHelp">Notifikasi desktop memakai Web Notifications API browser ini. Telegram dan email hanya aktif jika diisi di .env.</p>
-          <button id="notify-btn" class="ghost-btn" type="button" data-i18n="settings.enableNotify">Aktifkan notifikasi desktop</button>
+          <button id="notify-btn" class="btn-outline" type="button" data-i18n="settings.enableNotify">Aktifkan notifikasi desktop</button>
           <p id="channels" class="fine"></p>
           <h2 data-i18n="settings.extension">Ekstensi pencatat harga</h2>
           <ol class="steps">
@@ -153,8 +184,10 @@
   </main>
 
   <footer class="foot">
-    <span data-i18n="foot.text">Tanpa bypass bot protection, tanpa CAPTCHA solving, tanpa API privat.</span>
-    <a href="https://github.com/ricotriwahyu/promo-radar">GitHub</a>
+    <div class="container foot-inner">
+      <span><b>promo·radar</b> — <span data-i18n="foot.text">Tanpa bypass bot protection, tanpa CAPTCHA solving, tanpa API privat.</span></span>
+      <a href="https://github.com/ricotriwahyu/promo-radar">GitHub</a>
+    </div>
   </footer>
 
   <div id="toast" class="toast" role="status" hidden></div>
