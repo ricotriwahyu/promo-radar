@@ -7,6 +7,8 @@ const { getSources } = require('./sources');
 const { runAll } = require('./watcher');
 const { selectProvider, pollRoute } = require('./providers');
 const { createNotifier } = require('./notify');
+const { createDispatcher } = require('./dispatch');
+const { checkExpiry } = require('./engine');
 
 const HOUR = 60 * 60 * 1000;
 
@@ -15,6 +17,7 @@ function createRuntime(cfg = loadConfig()) {
   const store = createStore(db);
   const provider = selectProvider(cfg);
   const notifier = createNotifier(cfg);
+  const dispatcher = createDispatcher({ store, notifier });
   const politeFetch = createPoliteFetch({ userAgent: cfg.userAgent, hostDelayMs: cfg.watcher.hostDelayMs });
   const log = (msg) => console.log(`${new Date().toISOString()} ${msg}`);
 
@@ -25,7 +28,7 @@ function createRuntime(cfg = loadConfig()) {
     running = (async () => {
       const effective = { ...cfg, alerts: alertConfig(cfg, store) };
       const result = await runAll(getSources(ids.filter((id) => cfg.watcher.sources.includes(id))), { store, politeFetch, cfg: effective, log });
-      await notifier.notify(result.alerts);
+      await dispatcher.dispatch(result.alerts);
       return result;
     })();
     try {
@@ -40,15 +43,25 @@ function createRuntime(cfg = loadConfig()) {
     for (const r of store.listWatched()) {
       try {
         const { alerts } = await pollRoute(provider, { store, cfg: effective, origin: r.origin, destination: r.destination });
-        await notifier.notify(alerts);
+        await dispatcher.dispatch(alerts);
       } catch (error) {
         log(`[provider] ${r.origin}-${r.destination}: ${error.message}`);
       }
     }
   }
 
-  const app = createApp({ store, cfg, provider, notifier, runWatcher });
-  return { cfg, db, store, provider, notifier, app, runWatcher, pollProvider, log };
+  /** Every few minutes: expiry reminders for saved promos, then any queued (quiet hours / digest) notifications. */
+  async function housekeeping() {
+    try {
+      await dispatcher.dispatch(checkExpiry(store, alertConfig(cfg, store)));
+      await dispatcher.flush();
+    } catch (error) {
+      log(`[housekeeping] ${error.message}`);
+    }
+  }
+
+  const app = createApp({ store, cfg, provider, notifier, dispatcher, runWatcher });
+  return { cfg, db, store, provider, notifier, dispatcher, app, runWatcher, pollProvider, housekeeping, log };
 }
 
 if (require.main === module) {
@@ -64,6 +77,8 @@ if (require.main === module) {
     setInterval(tick, 30 * 60 * 1000).unref();
   }
   setInterval(() => rt.pollProvider(), cfg.provider.pollHours * HOUR).unref();
+  setTimeout(() => rt.housekeeping(), 10000);
+  setInterval(() => rt.housekeeping(), 5 * 60 * 1000).unref();
 }
 
 module.exports = { createRuntime };

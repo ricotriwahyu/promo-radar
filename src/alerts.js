@@ -94,4 +94,98 @@ function priceAlerts(obs, history, cfg) {
   return out;
 }
 
-module.exports = { median, isBigDiscount, promoAlerts, sourceSummaryAlert, priceAlerts, formatIdr };
+/** Alert when a watched route hits its target price (inside the travel window, if one is set). */
+function targetPriceAlert(obs, watched) {
+  if (!watched?.targetPriceIdr || obs.priceIdr > watched.targetPriceIdr) return [];
+  if (obs.departDate && watched.departFrom && obs.departDate < watched.departFrom) return [];
+  if (obs.departDate && watched.departTo && obs.departDate > watched.departTo) return [];
+  const when = obs.departDate ? ` (${obs.departDate})` : '';
+  return [{
+    type: 'target_price',
+    title: `${obs.origin}→${obs.destination}${when}: ${formatIdr(obs.priceIdr)} ≤ target ${formatIdr(watched.targetPriceIdr)}`,
+    body: `${obs.airline || ''}${obs.airline ? ' · ' : ''}${obs.site}`,
+    link: obs.url || null,
+    refKey: `target:${obs.origin}:${obs.destination}:${obs.departDate || ''}:${obs.priceIdr}`,
+  }];
+}
+
+// ---- Custom rules (built in the panel) ----
+
+const list = (v) => (Array.isArray(v) ? v.filter(Boolean) : []);
+
+/** Keywords: comma-separated, any one must appear in title/description/terms/code (case-insensitive). */
+function keywordHit(keywords, promo) {
+  const words = String(keywords || '').split(',').map((w) => w.trim().toLowerCase()).filter(Boolean);
+  if (!words.length) return true;
+  const hay = [promo.title, promo.description, promo.terms, promo.code].join(' ').toLowerCase();
+  return words.some((w) => hay.includes(w));
+}
+
+function promoMatchesRule(c, promo) {
+  if (!keywordHit(c.keywords, promo)) return false;
+  if (list(c.sources).length && !c.sources.includes(promo.source)) return false;
+  if (list(c.kinds).length && !c.kinds.includes(promo.kind)) return false;
+  if (list(c.paymentMethods).length && !c.paymentMethods.some((m) => (promo.paymentMethods || []).includes(m))) return false;
+  if (c.minDiscountPct != null && !(promo.discountPct >= c.minDiscountPct)) return false;
+  if (c.minDiscountIdr != null && !(promo.discountAmountIdr >= c.minDiscountIdr)) return false;
+  if (c.maxMinSpendIdr != null && promo.minSpendIdr != null && promo.minSpendIdr > c.maxMinSpendIdr) return false;
+  if (c.requireCode && !promo.code) return false;
+  return true;
+}
+
+function priceMatchesRule(c, obs, med) {
+  if (c.origin && c.origin !== obs.origin) return false;
+  if (c.destination && c.destination !== obs.destination) return false;
+  if (list(c.sites).length && !c.sites.includes(obs.site)) return false;
+  if (c.maxPriceIdr != null && obs.priceIdr > c.maxPriceIdr) return false;
+  if (c.maxPctOfMedian != null && !(med && obs.priceIdr <= (med * c.maxPctOfMedian) / 100)) return false;
+  // A rule with no price condition would fire on every observation.
+  return c.maxPriceIdr != null || c.maxPctOfMedian != null;
+}
+
+/** Alert drafts for every enabled promo rule that matches. */
+function promoRuleAlerts(promo, rules) {
+  return rules
+    .filter((r) => r.enabled && r.kind === 'promo' && promoMatchesRule(r.conditions, promo))
+    .map((r) => ({
+      type: 'rule',
+      title: `Aturan “${r.name}” · ${promo.title}`,
+      body: [promo.code && `kode ${promo.code}`, promo.discountText, promo.validUntil && `s.d. ${promo.validUntil}`].filter(Boolean).join(' · ') || null,
+      link: promo.link || null,
+      refKey: `rule:${r.id}:promo:${promo.source}:${promo.externalId}`,
+    }));
+}
+
+function priceRuleAlerts(obs, history, rules) {
+  const med = median(history);
+  return rules
+    .filter((r) => r.enabled && r.kind === 'price' && priceMatchesRule(r.conditions, obs, med))
+    .map((r) => ({
+      type: 'rule',
+      title: `Aturan “${r.name}” · ${obs.origin}→${obs.destination} ${formatIdr(obs.priceIdr)}`,
+      body: [obs.departDate, obs.airline, obs.site, med && `median ${formatIdr(med)}`].filter(Boolean).join(' · '),
+      link: obs.url || null,
+      refKey: `rule:${r.id}:price:${obs.origin}:${obs.destination}:${obs.departDate || ''}:${obs.priceIdr}`,
+    }));
+}
+
+/** Reminder for a saved promo that ends within `days` days (today counts as 0). */
+function expiryAlerts(promos, { days, today }) {
+  const t0 = Date.parse(`${today}T00:00:00Z`);
+  return promos
+    .filter((p) => p.validUntil)
+    .map((p) => ({ p, left: Math.round((Date.parse(`${p.validUntil}T00:00:00Z`) - t0) / 86400000) }))
+    .filter(({ left }) => left >= 0 && left <= days)
+    .map(({ p, left }) => ({
+      type: 'expiring',
+      title: left === 0 ? `Berakhir hari ini · ${p.title}` : `Berakhir ${left} hari lagi · ${p.title}`,
+      body: [p.code && `kode ${p.code}`, `s.d. ${p.validUntil}`].filter(Boolean).join(' · '),
+      link: p.link || null,
+      refKey: `expiring:${p.id}:${p.validUntil}`,
+    }));
+}
+
+module.exports = {
+  median, isBigDiscount, promoAlerts, sourceSummaryAlert, priceAlerts, formatIdr,
+  targetPriceAlert, promoMatchesRule, priceMatchesRule, promoRuleAlerts, priceRuleAlerts, expiryAlerts,
+};

@@ -13,15 +13,14 @@ function selectProvider(cfg, { fetchImpl } = {}) {
 
 /** Fetches prices for one route and stores them, running the price alert rules. */
 async function pollRoute(provider, { store, cfg, origin, destination }) {
+  const { recordPrice } = require('../engine');
   const prices = await provider.getPrices({ origin, destination });
-  const { priceAlerts } = require('../alerts');
+  const rules = store.listRules({ enabledOnly: true });
   const alerts = [];
   for (const p of prices) {
-    const r = store.addPrice(
-      { ...p, site: provider.id, originKind: provider.isDemo ? 'demo' : 'provider' },
-      p.observedAt || new Date().toISOString(),
-    );
-    if (r.inserted) alerts.push(...store.addAlerts(priceAlerts({ ...p, site: provider.id }, r.history, cfg.alerts)));
+    const obs = { ...p, site: p.site || provider.id, originKind: provider.isDemo ? 'demo' : 'provider' };
+    const r = recordPrice(store, obs, { at: p.observedAt || new Date().toISOString(), acfg: cfg.alerts, rules });
+    alerts.push(...r.alerts);
   }
   return { count: prices.length, alerts };
 }
@@ -29,8 +28,8 @@ async function pollRoute(provider, { store, cfg, origin, destination }) {
 /** Fills 30 days of synthetic history for a route (demo provider only). */
 function backfillDemo(store, origin, destination, days = 30) {
   let n = 0;
-  for (const p of demo.syntheticSeries(origin, destination, { days })) {
-    if (store.addPrice({ ...p, site: 'demo', originKind: 'demo' }, p.observedAt).inserted) n++;
+  for (const p of demo.syntheticSeries(origin, destination, { days, sites: 3 })) {
+    if (store.addPrice({ ...p, site: p.site || 'demo', originKind: 'demo' }, p.observedAt).inserted) n++;
   }
   return n;
 }
