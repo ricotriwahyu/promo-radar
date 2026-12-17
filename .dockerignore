@@ -1,0 +1,12 @@
+node_modules
+data
+*.db
+*.db-*
+.env
+.git
+.github
+docs
+extension
+test
+site
+*.log

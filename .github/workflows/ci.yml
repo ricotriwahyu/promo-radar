@@ -32,3 +32,21 @@ jobs:
             -d '{"type":"promo-radar/price","site":"skyscanner","origin":"CGK","destination":"DPS","prices":[{"priceIdr":950000}]}' | grep -q '"stored":1'
           curl -sf http://127.0.0.1:3999/feed/promos.xml | grep -q '<rss'
           kill %1
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the image
+        run: docker build -t promo-radar:ci .
+      - name: Refuses to start on 0.0.0.0 without PANEL_PASSWORD
+        run: |
+          if docker run --rm -e WATCHER_ENABLED=false promo-radar:ci; then echo "should have refused"; exit 1; fi
+      - name: Runs with a password; health open, panel protected
+        run: |
+          docker run -d --name pr -p 3999:3999 -e WATCHER_ENABLED=false -e PANEL_PASSWORD=ci-secret promo-radar:ci
+          for i in $(seq 1 30); do curl -sf http://127.0.0.1:3999/api/health && break; sleep 1; done
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3999/api/overview)" = 401
+          curl -sf -u x:ci-secret http://127.0.0.1:3999/api/overview | grep -q '"sources"'
+          curl -sf -u x:ci-secret http://127.0.0.1:3999/manifest.webmanifest | grep -q 'standalone'
+          docker rm -f pr

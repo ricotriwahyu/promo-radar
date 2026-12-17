@@ -1,0 +1,27 @@
+# Render Blueprint: one web service with a persistent disk for the SQLite database.
+# Set PANEL_PASSWORD in the Render dashboard (sync: false keeps it out of this file).
+services:
+  - type: web
+    name: promo-radar
+    runtime: docker
+    plan: starter # a persistent disk needs a paid instance
+    healthCheckPath: /api/health
+    disk:
+      name: data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: DB_PATH
+        value: /data/promo-radar.db
+      - key: TZ
+        value: Asia/Jakarta
+      - key: PANEL_PASSWORD
+        sync: false
+      - key: TRAVELPAYOUTS_TOKEN
+        sync: false
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_CHAT_ID
+        sync: false
