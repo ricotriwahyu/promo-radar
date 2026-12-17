@@ -5,17 +5,31 @@
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
-  <header><b>promo·radar</b> <span>price logger</span></header>
-  <label class="row"><input id="enabled" type="checkbox"> Log prices on pages I open</label>
-  <label>Panel URL <input id="panel" value="http://127.0.0.1:3999"></label>
-  <fieldset>
-    <legend>Route for this page (if not detected)</legend>
-    <div class="route"><input id="o" maxlength="3" placeholder="CGK"> → <input id="d" maxlength="3" placeholder="DPS"> <input id="dt" type="date"></div>
-    <small>Kept for 1 hour.</small>
-  </fieldset>
-  <button id="now" type="button">Log this page now</button>
-  <p id="status"></p>
-  <a id="open" href="http://127.0.0.1:3999/#prices" target="_blank">Open panel ↗</a>
+  <header>
+    <img src="icon128.png" alt="">
+    <b>promo<span>radar</span></b>
+    <i id="online" class="dot" title="Panel"></i>
+    <button id="opts" class="ghost" type="button" title="Options">⚙</button>
+  </header>
+
+  <section>
+    <div class="head"><h2>Alerts</h2><button id="read" class="link" type="button">Mark all read</button></div>
+    <ul id="alerts" class="alerts"><li class="muted">Loading…</li></ul>
+  </section>
+
+  <section>
+    <label class="toggle"><input id="enabled" type="checkbox"> Log prices on pages I open</label>
+    <details>
+      <summary>Route for this page</summary>
+      <div class="route"><input id="o" maxlength="3" placeholder="CGK" aria-label="From"> → <input id="d" maxlength="3" placeholder="DPS" aria-label="To"> <input id="dt" type="date" aria-label="Date"></div>
+      <small>Only when the page does not show it. Kept for 1 hour.</small>
+    </details>
+    <button id="now" class="primary" type="button">Log this page now</button>
+    <p id="status" class="muted"></p>
+  </section>
+
+  <footer><a id="open" href="http://127.0.0.1:3999/#alerts" target="_blank">Open panel ↗</a></footer>
+  <script src="lib/settings.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

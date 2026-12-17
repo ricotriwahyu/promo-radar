@@ -12,7 +12,7 @@ const good = () => ({
   origin: 'cgk',
   destination: 'DPS',
   departDate: '2027-01-10',
-  prices: [{ priceIdr: 1250000, airline: 'Demo Air' }, { priceIdr: 990000 }],
+  prices: [{ priceIdr: 1250000, airline: 'QZ' }, { priceIdr: 990000 }],
 });
 
 test('accepts a valid message and cleans it', () => {
@@ -50,7 +50,7 @@ test('rejects bad prices and oversized batches', () => {
 });
 
 test('airline text is trimmed and stripped of markup characters', () => {
-  const r = validatePriceMessage({ ...good(), prices: [{ priceIdr: 900000, airline: '  <b>Demo</b> Air ' + 'x'.repeat(100) }] });
+  const r = validatePriceMessage({ ...good(), prices: [{ priceIdr: 900000, airline: '  <b>QZ</b> Air ' + 'x'.repeat(100) }] });
   assert.equal(r.ok, true);
   assert.ok(!/[<>]/.test(r.value.prices[0].airline));
   assert.ok(r.value.prices[0].airline.length <= 60);
@@ -85,9 +85,37 @@ test('manifest: MV3, local-only host permissions, every content-script file exis
   const dir = path.join(__dirname, '..', 'extension');
   const m = JSON.parse(fs.readFileSync(path.join(dir, 'manifest.json'), 'utf8'));
   assert.equal(m.manifest_version, 3);
-  for (const h of m.host_permissions) assert.match(h, /^http:\/\/(127\.0\.0\.1|localhost):3999\/\*$/);
-  assert.deepEqual(m.permissions, ['storage']);
+  for (const h of m.host_permissions) assert.match(h, /^http:\/\/(127\.0\.0\.1|localhost)\/\*$/);
+  assert.deepEqual(m.permissions, ['storage', 'alarms']);
+  for (const f of [m.action.default_popup, m.options_ui.page, 'popup.js', 'options.js', 'lib/settings.js']) assert.ok(fs.existsSync(path.join(dir, f)), f);
   for (const cs of m.content_scripts) for (const f of cs.js) assert.ok(fs.existsSync(path.join(dir, f)), f);
   assert.ok(fs.existsSync(path.join(dir, m.background.service_worker)));
   for (const icon of Object.values(m.icons)) assert.ok(fs.existsSync(path.join(dir, icon)), icon);
+});
+
+const { normalizePanelUrl, resolveSettings, DEFAULTS } = require('../extension/lib/settings');
+
+test('extension settings: panel URL must be local http, any port', () => {
+  assert.equal(normalizePanelUrl('http://127.0.0.1:3999/'), 'http://127.0.0.1:3999');
+  assert.equal(normalizePanelUrl(' http://localhost:8080 '), 'http://localhost:8080');
+  assert.equal(normalizePanelUrl('http://localhost'), 'http://localhost');
+  for (const bad of ['https://127.0.0.1:3999', 'http://192.168.1.5:3999', 'http://evil.example', 'http://127.0.0.1.evil.example', 'http://user:pw@localhost:3999', 'http://localhost:3999/x', 'javascript:alert(1)', '', null]) {
+    assert.equal(normalizePanelUrl(bad), null, String(bad));
+  }
+});
+
+test('extension settings: stored values are merged over defaults and cleaned', () => {
+  assert.deepEqual(resolveSettings({}), DEFAULTS);
+  const s = resolveSettings({ enabled: false, panelUrl: 'http://evil.example', disabledSites: ['skyscanner', 'BAD ID', 3], checkMinutes: 1, checkAlerts: 'yes' });
+  assert.equal(s.enabled, false);
+  assert.equal(s.panelUrl, DEFAULTS.panelUrl);
+  assert.deepEqual(s.disabledSites, ['skyscanner']);
+  assert.equal(s.checkMinutes, DEFAULTS.checkMinutes);
+  assert.equal(s.checkAlerts, true);
+  assert.equal(resolveSettings({ checkMinutes: 30 }).checkMinutes, 30);
+});
+
+test('popup never inserts panel text as HTML', () => {
+  const src = fs.readFileSync(path.join(__dirname, '..', 'extension', 'popup.js'), 'utf8');
+  assert.ok(!/innerHTML|insertAdjacentHTML|document\.write/.test(src));
 });

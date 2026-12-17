@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>promo-radar price logger · options</title>
+  <link rel="stylesheet" href="popup.css">
+  <link rel="stylesheet" href="options.css">
+</head>
+<body class="options">
+  <header><img src="icon128.png" alt=""><b>promo<span>radar</span> · options</b></header>
+  <form id="form">
+    <section>
+      <h2>Panel</h2>
+      <label>Panel URL <input id="panelUrl" name="panelUrl" placeholder="http://127.0.0.1:3999" required></label>
+      <small>Only http://127.0.0.1 or http://localhost (any port). Prices are never sent anywhere else.</small>
+      <p><button id="test" type="button" class="secondary">Test connection</button> <span id="testMsg" class="muted"></span></p>
+    </section>
+    <section>
+      <h2>Price logging</h2>
+      <label class="toggle"><input id="enabled" type="checkbox"> Log prices on supported pages I open</label>
+      <p class="muted">Sites (untick to skip one):</p>
+      <div id="sites" class="sites"></div>
+    </section>
+    <section>
+      <h2>Alerts</h2>
+      <label class="toggle"><input id="checkAlerts" type="checkbox"> Show the unread alert count on the toolbar icon</label>
+      <label>Check every <select id="checkMinutes"><option>5</option><option>15</option><option>30</option><option>60</option><option>240</option></select> minutes</label>
+      <small>The extension asks only your local panel, never a travel site.</small>
+    </section>
+    <section><button class="primary" type="submit">Save</button> <span id="saved" class="muted"></span></section>
+  </form>
+  <script src="lib/settings.js"></script>
+  <script src="selectors.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

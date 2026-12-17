@@ -1,12 +1,13 @@
 {
   "manifest_version": 3,
   "name": "promo-radar price logger",
-  "version": "1.0.0",
-  "description": "Logs flight prices you see on pages you open yourself and sends them to your local promo-radar panel. No background crawling.",
-  "permissions": ["storage"],
-  "host_permissions": ["http://127.0.0.1:3999/*", "http://localhost:3999/*"],
+  "version": "1.1.0",
+  "description": "Logs flight prices you see on pages you open yourself, sends them to your local promo-radar panel and shows its latest alerts. No background crawling.",
+  "permissions": ["storage", "alarms"],
+  "host_permissions": ["http://127.0.0.1/*", "http://localhost/*"],
   "background": { "service_worker": "background.js" },
   "action": { "default_popup": "popup.html", "default_title": "promo-radar" },
+  "options_ui": { "page": "options.html", "open_in_tab": true },
   "icons": { "128": "icon128.png" },
   "content_scripts": [
     {

@@ -69,8 +69,8 @@
   }
 
   async function run(manual = false) {
-    const { enabled = true } = await chrome.storage.local.get('enabled');
-    if (!enabled && !manual) return { status: 'disabled' };
+    const { enabled = true, disabledSites = [] } = await chrome.storage.local.get(['enabled', 'disabledSites']);
+    if ((!enabled || disabledSites.includes(site.id)) && !manual) return { status: 'disabled' };
     const { route, prices, method } = await collect();
     if (!route) return { status: 'no-route', found: prices.length };
     const msg = {
@@ -88,7 +88,7 @@
     const key = JSON.stringify([msg.origin, msg.destination, msg.departDate, msg.prices.map((p) => p.priceIdr)]);
     if (key === lastSent && !manual) return { status: 'unchanged' };
     lastSent = key;
-    const res = await chrome.runtime.sendMessage({ kind: 'price', payload: v.value });
+    const res = await chrome.runtime.sendMessage({ kind: 'price', payload: v.value, manual });
     return { ...res, method, found: msg.prices.length };
   }
 
