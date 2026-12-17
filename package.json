@@ -1,0 +1,42 @@
+{
+  "name": "promo-radar",
+  "version": "1.0.0",
+  "description": "All-in-one panel for Indonesian travel deals: a robots.txt-respecting promo watcher, a price logger browser extension, search-everywhere deep links and an official-API plug point.",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "watch:once": "node scripts/watch-once.js",
+    "pages": "node scripts/build-pages.js",
+    "test": "node --test test/*.test.js"
+  },
+  "keywords": [
+    "travel",
+    "promo",
+    "flight-prices",
+    "price-tracker",
+    "indonesia",
+    "robots-txt",
+    "browser-extension",
+    "express",
+    "sqlite"
+  ],
+  "author": "Rico Tri Wahyu",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ricotriwahyu/promo-radar.git"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "cheerio": "^1.2.0",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "nodemailer": "^10.6.7"
+  },
+  "devDependencies": {
+    "supertest": "^7.3.2"
+  }
+}
