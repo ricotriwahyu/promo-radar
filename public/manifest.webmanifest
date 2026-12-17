@@ -1,0 +1,22 @@
+{
+  "name": "promo-radar",
+  "short_name": "promo-radar",
+  "description": "Promo perjalanan, riwayat harga tiket dan pencarian ke semua situs.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f2f4f7",
+  "theme_color": "#1463d8",
+  "lang": "id",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Promo", "url": "/#promos" },
+    { "name": "Harga", "url": "/#prices" },
+    { "name": "Alert", "url": "/#alerts" }
+  ]
+}
