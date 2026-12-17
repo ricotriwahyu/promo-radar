@@ -12,6 +12,8 @@ RUN npm ci --omit=dev && npm cache clean --force
 COPY src ./src
 COPY public ./public
 COPY scripts ./scripts
+# The API validates price messages with the same module the extension uses.
+COPY extension/lib ./extension/lib
 
 RUN mkdir -p /data && chown node:node /data
 USER node

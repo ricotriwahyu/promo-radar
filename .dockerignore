@@ -6,7 +6,8 @@ data
 .git
 .github
 docs
-extension
+extension/*
+!extension/lib
 test
 site
 *.log
