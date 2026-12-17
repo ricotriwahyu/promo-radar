@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [22, 24]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: Smoke test the server (watcher off, no outbound requests)
+        run: |
+          WATCHER_ENABLED=false DB_PATH=/tmp/smoke.db node src/server.js &
+          for i in $(seq 1 20); do curl -sf http://127.0.0.1:3999/api/health && break; sleep 0.5; done
+          curl -sf http://127.0.0.1:3999/ | grep -q '<title>promo-radar</title>'
+          curl -sf -X POST http://127.0.0.1:3999/api/prices -H 'Content-Type: application/json' \
+            -d '{"type":"promo-radar/price","site":"skyscanner","origin":"CGK","destination":"DPS","prices":[{"priceIdr":950000}]}' | grep -q '"stored":1'
+          curl -sf http://127.0.0.1:3999/feed/promos.xml | grep -q '<rss'
+          kill %1

@@ -1,0 +1,54 @@
+# Optional: runs the promo watcher on a schedule and publishes promos.json + RSS to GitHub Pages.
+# Needs no account or secret. Enable it in Settings → Pages → Source: "GitHub Actions".
+name: Promo feed (GitHub Pages)
+
+on:
+  schedule:
+    - cron: '17 */6 * * *' # every 6 hours; each source is still limited to one run per 3 hours
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --omit=dev
+      # Keep the SQLite file between runs so "first seen" dates and new-promo alerts survive.
+      - uses: actions/cache@v6
+        with:
+          path: data/pages.db
+          key: promo-db-${{ github.run_id }}
+          restore-keys: promo-db-
+      - name: Run watcher and build the static feed
+        env:
+          DB_PATH: data/pages.db
+          PAGES_DIR: site
+          PUBLIC_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+        run: node scripts/build-pages.js
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
