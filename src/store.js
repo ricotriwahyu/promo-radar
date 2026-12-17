@@ -116,6 +116,16 @@ function createStore(db) {
       return r ? rowToPromo(r) : null;
     },
 
+    /** Promos stored before kinds existed: fill kind/bank from the source definition. */
+    backfillSourceMeta(sources) {
+      let n = 0;
+      for (const src of Object.values(sources)) {
+        n += db.prepare('UPDATE promos SET kind = ? WHERE source = ? AND kind IS NULL').run(src.kind || null, src.id).changes;
+        if (src.bank) n += db.prepare('UPDATE promos SET bank = ? WHERE source = ? AND bank IS NULL').run(src.bank, src.id).changes;
+      }
+      return n;
+    },
+
     getPromoById(id) {
       const r = q.promoById.get(Number(id));
       return r ? rowToPromo(r) : null;

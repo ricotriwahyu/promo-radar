@@ -34,7 +34,7 @@ test('big discount alert fires even on first run, and again when the value grows
   assert.notEqual(a1[0].refKey, a2[0].refKey);
 });
 
-const obs = (priceIdr) => ({ origin: 'CGK', destination: 'DPS', departDate: '2027-01-10', priceIdr, site: 'google-flights', airline: 'Demo Air' });
+const obs = (priceIdr) => ({ origin: 'CGK', destination: 'DPS', departDate: '2027-01-10', priceIdr, site: 'google-flights', airline: 'QZ' });
 
 test('no price alerts until there is enough history', () => {
   assert.deepEqual(priceAlerts(obs(100000), [1000000, 1000000], cfg), []);

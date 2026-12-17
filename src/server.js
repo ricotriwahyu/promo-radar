@@ -3,7 +3,8 @@ const { openDb } = require('./db');
 const { createStore } = require('./store');
 const { createApp, alertConfig } = require('./app');
 const { createPoliteFetch } = require('./polite-fetch');
-const { getSources } = require('./sources');
+const { getSources, SOURCES } = require('./sources');
+const { isLoopback } = require('./auth');
 const { runAll } = require('./watcher');
 const { selectProvider, pollRoute } = require('./providers');
 const { createNotifier } = require('./notify');
@@ -15,6 +16,7 @@ const HOUR = 60 * 60 * 1000;
 function createRuntime(cfg = loadConfig()) {
   const db = openDb(cfg.dbPath);
   const store = createStore(db);
+  store.backfillSourceMeta(SOURCES);
   const provider = selectProvider(cfg);
   const notifier = createNotifier(cfg);
   const dispatcher = createDispatcher({ store, notifier });
@@ -39,6 +41,7 @@ function createRuntime(cfg = loadConfig()) {
   }
 
   async function pollProvider() {
+    if (!provider.isActive()) return;
     const effective = { ...cfg, alerts: alertConfig(cfg, store) };
     for (const r of store.listWatched()) {
       try {
@@ -67,6 +70,10 @@ function createRuntime(cfg = loadConfig()) {
 if (require.main === module) {
   const rt = createRuntime();
   const { cfg, log } = rt;
+  if (!isLoopback(cfg.host) && !cfg.panelPassword) {
+    log(`Refusing to listen on ${cfg.host} without PANEL_PASSWORD: the panel would be open to anyone who can reach it.`);
+    process.exit(1);
+  }
   rt.app.listen(cfg.port, cfg.host, () => {
     log(`promo-radar on http://${cfg.host}:${cfg.port} · provider: ${rt.provider.label} · notify: ${rt.notifier.channels.join(', ') || 'panel only'}`);
   });

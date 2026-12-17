@@ -5,7 +5,6 @@ const { buildLinks } = require('../public/deeplinks');
 const { promosFeed, alertsFeed } = require('./rss');
 const { DROPPED, SOURCES } = require('./sources');
 const { PAYMENT_LABELS } = require('./sources/parse-utils');
-const { backfillDemo } = require('./providers');
 const { recordPrice, backfillRule } = require('./engine');
 const { notifySettings } = require('./dispatch');
 const { validateRule, validateWatch, validateNotify, IATA, KINDS, ALERT_TYPES } = require('./validate-input');
@@ -27,10 +26,13 @@ const EXTENSION_ROUTES = [
 /**
  * @param ctx { store, cfg, provider, notifier, dispatcher, runWatcher(sourceIds?) }
  */
+const { basicAuth } = require('./auth');
+
 function createApp(ctx) {
   const { store, cfg } = ctx;
   const app = express();
   app.disable('x-powered-by');
+  app.use(basicAuth(ctx.cfg.panelPassword));
   app.use(express.json({ limit: '64kb' }));
 
   app.use((req, res, next) => {
@@ -81,7 +83,7 @@ function createApp(ctx) {
       });
     res.json({
       counts: store.counts(),
-      provider: { id: ctx.provider.id, label: ctx.provider.label, isDemo: ctx.provider.isDemo },
+      provider: { id: ctx.provider.id, label: ctx.provider.label, active: ctx.provider.isActive() },
       watcher: { enabled: cfg.watcher.enabled, intervalHours: cfg.watcher.sourceIntervalHours, hostDelayMs: cfg.watcher.hostDelayMs, userAgent: cfg.userAgent },
       sources,
       dropped: DROPPED,
@@ -200,9 +202,7 @@ function createApp(ctx) {
     const { origin: o, destination: d, ...opts } = v.value;
     const existed = !!store.getWatched(o, d);
     store.watchRoute(o, d, opts);
-    let backfilled = 0;
-    if (ctx.provider.isDemo && !existed) backfilled = backfillDemo(store, o, d);
-    res.status(existed ? 200 : 201).json({ ...store.getWatched(o, d), provider: ctx.provider.id, backfilled });
+    res.status(existed ? 200 : 201).json({ ...store.getWatched(o, d), provider: ctx.provider.id });
   });
 
   app.delete('/api/routes/watch/:origin/:destination', (req, res) => {
@@ -298,7 +298,7 @@ function createApp(ctx) {
 
   app.use(
     express.static(path.join(__dirname, '..', 'public'), {
-      maxAge: '5m',
+      maxAge: 0, // revalidate with ETag; the service worker covers offline use
       setHeaders(res, file) {
         // The service worker must be revalidated on every load so updates reach installed PWAs.
         if (file.endsWith('sw.js')) res.set('Cache-Control', 'no-cache');

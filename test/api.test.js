@@ -5,14 +5,14 @@ const { openDb } = require('../src/db');
 const { createStore } = require('../src/store');
 const { createApp } = require('../src/app');
 const { loadConfig } = require('../src/config');
-const demo = require('../src/providers/demo');
+const none = require('../src/providers/none');
 
 function setup() {
   const store = createStore(openDb(':memory:'));
   const cfg = loadConfig({});
   let runs = 0;
   const app = createApp({
-    store, cfg, provider: demo, notifier: { channels: [], notify: async () => {} },
+    store, cfg, provider: none, notifier: { channels: [], notify: async () => {} },
     runWatcher: async () => (runs++, { results: { kai: { status: 'ok', found: 0, newCount: 0 } }, alerts: [] }),
   });
   return { app, store, runs: () => runs };
@@ -20,7 +20,7 @@ function setup() {
 
 const priceMsg = (priceIdr, extra = {}) => ({
   type: 'promo-radar/price', site: 'skyscanner', url: 'https://www.skyscanner.co.id/transport/flights/cgk/dps/270110/',
-  origin: 'CGK', destination: 'DPS', departDate: '2027-01-10', prices: [{ priceIdr, airline: 'Demo Air' }], ...extra,
+  origin: 'CGK', destination: 'DPS', departDate: '2027-01-10', prices: [{ priceIdr, airline: 'QZ' }], ...extra,
 });
 
 test('health, security headers and static panel', async () => {
@@ -32,10 +32,10 @@ test('health, security headers and static panel', async () => {
   assert.match(page.text, /<title>promo-radar<\/title>/);
 });
 
-test('overview reports demo provider, sources and dropped sources', async () => {
+test('overview reports the provider, sources and dropped sources', async () => {
   const { app } = setup();
   const r = await request(app).get('/api/overview').expect(200);
-  assert.equal(r.body.provider.isDemo, true);
+  assert.equal(r.body.provider.active, false);
   assert.deepEqual(r.body.sources.map((s) => s.id), ['kai', 'airasia', 'bca', 'danamon', 'swissbelhotel']);
   assert.ok(r.body.dropped.some((d) => d.id === 'traveloka'));
   assert.match(r.body.watcher.userAgent, /^promo-radar\//);
@@ -95,14 +95,14 @@ test('CORS is opened only for extension origins on /api/prices', async () => {
   assert.equal(web.headers['access-control-allow-origin'], undefined);
 });
 
-test('watching a route backfills synthetic demo data; unwatch removes it', async () => {
+test('watching a route adds no made-up prices; unwatch removes it', async () => {
   const { app } = setup();
   await request(app).post('/api/routes/watch').send({ origin: 'cgk', destination: 'CGK' }).expect(400);
   const r = await request(app).post('/api/routes/watch').send({ origin: 'cgk', destination: 'kno' }).expect(201);
-  assert.equal(r.body.provider, 'demo');
-  assert.ok(r.body.backfilled >= 28);
+  assert.equal(r.body.provider, 'none');
+  assert.equal(r.body.backfilled, undefined);
   const routes = await request(app).get('/api/routes').expect(200);
-  assert.deepEqual(routes.body[0].kinds, ['demo']);
+  assert.deepEqual(routes.body, []);
   await request(app).delete('/api/routes/watch/CGK/KNO').expect(204);
   await request(app).delete('/api/routes/watch/CGK/KNO').expect(404);
 });

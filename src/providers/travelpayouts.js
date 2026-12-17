@@ -8,7 +8,6 @@ function createTravelpayouts({ token, fetchImpl = fetch, userAgent }) {
   return {
     id: 'travelpayouts',
     label: 'Travelpayouts (official API)',
-    isDemo: false,
     isActive: () => Boolean(token),
 
     async getPrices({ origin, destination, month }) {

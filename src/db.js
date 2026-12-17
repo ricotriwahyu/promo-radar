@@ -37,7 +37,7 @@ CREATE TABLE IF NOT EXISTS price_observations (
   airline      TEXT,
   price_idr    INTEGER NOT NULL,
   site         TEXT NOT NULL,
-  origin_kind  TEXT NOT NULL DEFAULT 'extension', -- extension | provider | demo
+  origin_kind  TEXT NOT NULL DEFAULT 'extension', -- extension | provider
   url          TEXT,
   observed_at  TEXT NOT NULL,
   dedupe_key   TEXT UNIQUE

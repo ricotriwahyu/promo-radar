@@ -10,6 +10,7 @@ function loadConfig(env = process.env) {
     port: num(env.PORT, 3999),
     host: env.HOST || '127.0.0.1',
     dbPath: env.DB_PATH || 'data/promo-radar.db',
+    panelPassword: env.PANEL_PASSWORD || '',
     userAgent:
       env.USER_AGENT ||
       'promo-radar/1.0 (+https://github.com/ricotriwahyu/promo-radar; personal deal watcher; respects robots.txt)',
